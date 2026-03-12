@@ -7,6 +7,7 @@ class MinesweeperGame {
     this.timerVal = 0;
     this.timerInterval = null;
     this.boardEl = document.getElementById('board');
+    this.best = JSON.parse(localStorage.getItem('minesweeper-best') || '{}');
   }
 
   newGame(diff = this.diff) {
@@ -39,9 +40,8 @@ class MinesweeperGame {
     if (cell.flagged) return;
     if (!this.started) this.firstClick(r, c);
     if (cell.revealed) {
-      // chord
       const hit = this.board.chord(r, c);
-      if (hit.some(c => c.mine)) { this.lose(r,c); return; }
+      if (hit.some(c => c.mine)) { this.lose(r, c); return; }
       this.render();
       if (this.board.allSafe) this.win();
       return;
@@ -65,16 +65,22 @@ class MinesweeperGame {
     this.over = true;
     clearInterval(this.timerInterval);
     document.getElementById('reset-btn').textContent = '😎';
+    const prevBest = this.best[this.diff];
+    let newRecord = '';
+    if (!prevBest || this.timerVal < prevBest) {
+      this.best[this.diff] = this.timerVal;
+      localStorage.setItem('minesweeper-best', JSON.stringify(this.best));
+      newRecord = ' 🏆 New Best!';
+    }
     const msg = document.getElementById('message');
     msg.className = 'win';
-    msg.textContent = `🎉 You Win! Time: ${this.timerVal}s`;
+    msg.textContent = `🎉 You Win! ${this.timerVal}s${newRecord} | Best: ${this.best[this.diff]}s`;
   }
 
   lose(r, c) {
     this.over = true;
     clearInterval(this.timerInterval);
     this.board.cells[r][c].hit = true;
-    // reveal all mines
     this.board.cells.flat().forEach(cell => { if (cell.mine) cell.revealed = true; });
     document.getElementById('reset-btn').textContent = '😵';
     const msg = document.getElementById('message');
@@ -95,13 +101,11 @@ class MinesweeperGame {
         if (cell.mine) { el.textContent = '💣'; if (cell.hit) el.classList.add('mine-hit'); }
         else if (cell.count > 0) { el.textContent = cell.count; el.classList.add(`n${cell.count}`); }
       } else if (cell.flagged) { el.textContent = '🚩'; el.classList.add('flagged'); }
-
       el.addEventListener('click', () => this.click(cell.r, cell.c));
       el.addEventListener('contextmenu', e => { e.preventDefault(); this.flag(cell.r, cell.c); });
-      // long press for mobile flag
-      let longPress;
-      el.addEventListener('touchstart', () => { longPress = setTimeout(() => this.flag(cell.r, cell.c), 500); }, {passive:true});
-      el.addEventListener('touchend', () => clearTimeout(longPress), {passive:true});
+      let lp;
+      el.addEventListener('touchstart', () => { lp = setTimeout(() => this.flag(cell.r, cell.c), 500); }, {passive:true});
+      el.addEventListener('touchend', () => clearTimeout(lp), {passive:true});
       board.appendChild(el);
     });
   }
