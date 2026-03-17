@@ -3,28 +3,59 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Minesweeper</title>
-  <link rel="stylesheet" href="style.css">
+  <title>💣 Minesweeper</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{background:#1a1a2e;color:#fff;font-family:'Segoe UI',sans-serif;display:flex;flex-direction:column;align-items:center;padding:14px;min-height:100vh;}
+    h1{font-size:24px;margin-bottom:10px;}
+    #settings{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:10px;align-items:center;}
+    select,input{background:#16213e;color:#fff;border:1px solid #555;border-radius:8px;padding:4px 8px;font-size:13px;}
+    input[type=number]{width:60px;}
+    .btn{padding:6px 16px;border-radius:16px;border:none;cursor:pointer;font-weight:bold;font-size:13px;}
+    #apply-settings{background:#533483;color:#fff;}
+    #new-btn{background:#4ecca3;color:#000;}
+    #replay-btn{background:#ffd700;color:#333;}
+    #stats{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:10px;font-size:14px;}
+    .stat{background:rgba(255,255,255,0.08);padding:4px 12px;border-radius:12px;}
+    #status-msg{min-height:24px;font-size:16px;font-weight:bold;color:#4ecca3;margin-bottom:8px;text-align:center;}
+    #board-wrap{overflow:auto;max-width:100%;}
+    #board-grid{display:grid;gap:2px;}
+    .cell{width:28px;height:28px;background:#16213e;border:1px solid #333;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:bold;cursor:pointer;user-select:none;transition:background 0.1s;}
+    .cell:hover{background:#2a2a4e;}
+    .cell.revealed{background:#0a0a1a;cursor:default;}
+    .cell.flagged{background:#1a1a2e;}
+    #custom-fields{display:none;gap:6px;align-items:center;}
+    #custom-fields.show{display:flex;}
+  </style>
 </head>
 <body>
-  <div id="app">
-    <h1>💣 Minesweeper</h1>
-    <div id="controls">
-      <button class="diff-btn active" data-diff="easy">🐢 Easy</button>
-      <button class="diff-btn" data-diff="medium">🐹 Medium</button>
-      <button class="diff-btn" data-diff="hard">👾 Hard</button>
+  <h1>💣 Minesweeper</h1>
+  <div id="settings">
+    <select id="difficulty" onchange="document.getElementById('custom-fields').classList.toggle('show',this.value==='custom')">
+      <option value="easy">Easy (9×9, 10💣)</option>
+      <option value="medium" selected>Medium (16×16, 40💣)</option>
+      <option value="hard">Hard (16×30, 99💣)</option>
+      <option value="custom">Custom</option>
+    </select>
+    <div id="custom-fields">
+      <input type="number" id="custom-rows" placeholder="Rows" value="16">
+      <input type="number" id="custom-cols" placeholder="Cols" value="16">
+      <input type="number" id="custom-mines" placeholder="Mines" value="40">
     </div>
-    <div id="hud">
-      <div id="mines-left">🚩 <span id="mines-count">10</span></div>
-      <button id="reset-btn">😀</button>
-      <div id="timer-display">⏱ <span id="timer">0</span></div>
-    </div>
-    <div id="board"></div>
-    <div id="message" class="hidden"></div>
+    <button class="btn" id="apply-settings">⚙️ Apply</button>
   </div>
-  <script src="src/constants.js"></script>
-  <script src="src/board.js"></script>
-  <script src="src/game.js"></script>
-  <script src="src/main.js"></script>
+  <div id="stats">
+    <div class="stat">💣 <span id="mines-left">40</span></div>
+    <div class="stat">⏱️ <span id="timer">0</span>s</div>
+    <div class="stat">🏆 Best: <span id="best-time">-</span></div>
+  </div>
+  <div id="status-msg"></div>
+  <div id="board-wrap"><div id="board-grid"></div></div>
+  <div style="display:flex;gap:10px;margin-top:12px">
+    <button class="btn" id="new-btn">🔄 New Game</button>
+    <button class="btn" id="replay-btn" disabled>▶️ Replay</button>
+  </div>
+  <p style="font-size:11px;color:#555;margin-top:8px">Right-click to flag | Double-click to chord</p>
+  <script src="game.js"></script>
 </body>
 </html>
